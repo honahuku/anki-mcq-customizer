@@ -30,7 +30,7 @@ AnkiのMultiple-Choice Question（選択式問題）の学習・回答画面を�
 Ankiを終了してから、PowerShellで使用中の `addons21` にディレクトリジャンクションを作ります。以下の2つのパスは環境に合わせて変更してください。
 
 ```powershell
-New-Item -ItemType Junction -Path 'C:\path\to\AnkiDataFolder\addons21\anki_mcq_customizer' -Target 'C:\path\to\anki-mcq-customizer'
+ni -i Junction "$env:APPDATA\Anki2\addons21\anki_mcq_customizer" -t (rvpa .\anki-mcq-customizer)
 ```
 
 Ankiを起動し直すと、リポジトリのアドオンを読み込みます。旧フォルダから切り替える場合は、同じアドオンを二重に読み込まないよう、旧フォルダを `addons21` の外に退避してください。
