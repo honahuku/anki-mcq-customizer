@@ -20,10 +20,18 @@ POSITIVE_INTEGER = re.compile(r"[1-9][0-9]*")
 READY = "mcq-ready"
 SELECT = "mcq-select"
 NEXT = "mcq-next"
-NEXT_BUTTON = f"""
-<center><button id="defease" type="button"
-  onclick='this.disabled = true; pycmd("{NEXT}");'>次の問題へ</button></center>
-"""
+def next_button_html(reviewer: Reviewer) -> str:
+    """「次の問題へ」ボタンと、設定が有効な場合はAnki標準の残り枚数を返す。"""
+    remaining_fn = getattr(reviewer, "_remaining", None)
+    remaining = remaining_fn() if callable(remaining_fn) else ""
+    stat = f'<span class="stattxt">{remaining}</span>' if remaining else ""
+    return (
+        '<center><table cellpadding=0><tr><td class=stat2 align=center>'
+        '<button id="defease" type="button"'
+        f" onclick='this.disabled = true; pycmd(\"{NEXT}\");'>"
+        f"次の問題へ{stat}</button>"
+        "</td></tr></table></center>"
+    )
 
 # Reviewer.rating_from_ease が受け取るボタン番号（スケジューラの列挙値とは異なる）。
 AGAIN = 1
@@ -110,8 +118,16 @@ def enable_choices(reviewer: Reviewer, count: str) -> None:
         '?.setAttribute("data-active", "1");'
     )
     reviewer.bottom.web.eval(
-        'document.getElementById("ansbut")'
-        '?.style.setProperty("display", "none", "important");'
+        '(() => {'
+        ' const btn = document.getElementById("ansbut");'
+        ' if (!btn) return;'
+        ' const stat = btn.querySelector(".stattxt");'
+        ' if (stat) {'
+        '   stat.style.cssText = "position:static;transform:none;";'
+        '   btn.parentNode?.insertBefore(stat, btn);'
+        ' }'
+        ' btn.style.setProperty("display", "none", "important");'
+        '})();'
     )
 
 
@@ -221,7 +237,7 @@ def show_answer(reviewer: Reviewer) -> None:
 def answer_buttons(reviewer: Reviewer) -> str:
     """選択済みの解答画面では標準の評価ボタンを「次の問題へ」に置き換える。"""
     if reviewer.state == "answer" and selected_option(reviewer):
-        return NEXT_BUTTON
+        return next_button_html(reviewer)
     return original_answer_buttons(reviewer)
 
 
